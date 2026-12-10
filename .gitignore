@@ -1,0 +1,9 @@
+# 환경변수/비밀값
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
