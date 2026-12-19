@@ -47,11 +47,18 @@ def format_pr(text):
 
 
 def validate_pr_body(body):
-    """PR 본문이 '섹션 헤더 필수 + 각 섹션 최소 1개 불릿' 규칙을 만족하는지 검증한다."""
+    """PR 본문이 필수 규칙을 만족하는지 검증한다.
+
+    규칙: (1) 섹션 헤더 3개(Why/What/How to Test)를 모두 포함
+         (2) 각 섹션 내에 최소 1개 이상의 불릿(-) 항목 존재
+         (3) 섹션의 순서는 명시적으로 강제하지 않음(diff 가독성 우선)
+
+    Return: 위반 항목 경고 리스트. 비어있으면 규칙 충족.
+    """
     sections = ("## Why", "## What", "## How to Test")
     warnings = []
 
-    # 1) 섹션 헤더 존재 여부와 위치 수집
+    # 1) 각 섹션 헤더의 위치 수집 (존재 여부 확인)
     positions = {}
     for header in sections:
         idx = body.find(header)
@@ -60,10 +67,11 @@ def validate_pr_body(body):
         else:
             positions[header] = idx
 
-    # 2) 헤더가 있는 섹션별로 최소 1개 불릿(-)이 있는지 검사
+    # 2) 각 섹션 내 최소 1개 불릿 검증 (섹션 범위: 현재 헤더부터 다음 헤더까지)
     for header, start in positions.items():
         seg_start = start + len(header)
         seg_end = len(body)
+        # 다음 섹션이 있으면 그 위치까지만 검사
         for other, other_pos in positions.items():
             if other_pos > start:
                 seg_end = min(seg_end, other_pos)
